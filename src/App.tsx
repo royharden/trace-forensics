@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ScanLine, AlertCircle, Loader2, X, FlaskConical, ChevronDown, ChevronRight,
 } from "lucide-react";
@@ -7,7 +7,7 @@ import type {
   RunRecord, StepRecord, ScanBatchRecord, IncidentRecord,
   ScanMode, SeverityPolicy, LLMCostParams,
 } from "@/lib/types";
-import { DEFAULT_POLICY, PRESETS, assess } from "@/lib/assess";
+import { DEFAULT_POLICY, assess } from "@/lib/assess";
 import type { StepAnswers } from "@/lib/assess";
 import {
   ingestTrace, scanRun, generateReport, fetchRuns, fetchSteps,

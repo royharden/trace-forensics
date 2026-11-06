@@ -1,4 +1,3 @@
-import type { DiffLine } from "@/lib/diff";
 import { computeDiff } from "@/lib/diff";
 
 interface Props {
