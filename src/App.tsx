@@ -14,7 +14,10 @@ import {
   fetchScanBatches, fetchIncidents, saveAssessment, hideRun,
   parseJevResponses, replayAssess, ReplayModeError,
 } from "@/lib/api";
+import { importTrace } from "@/lib/importers";
 import { SAMPLE_TRACES, getSampleTrace } from "@/lib/sampleTraces";
+import type { SampleTrace } from "@/lib/sampleTraces";
+import { supabaseConfigured } from "@/lib/supabase";
 
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { SampleTraces } from "@/components/SampleTraces";
@@ -77,9 +80,11 @@ export default function App() {
 
   const isFirstLoad = useRef(true);
 
-  // Load runs on mount
+  // Load hosted runs only when Supabase is configured. Local replay does not call it.
   useEffect(() => {
-    loadRuns();
+    if (supabaseConfigured) {
+      loadRuns();
+    }
     isFirstLoad.current = false;
   }, []);
 
@@ -144,9 +149,69 @@ export default function App() {
     }
   };
 
+  const openLocalSample = (sample: SampleTrace, activePolicy: SeverityPolicy) => {
+    const imported = importTrace(JSON.stringify(sample.trace));
+    const result = replayAssess(sample.id, activePolicy);
+    if (!result || result.stepResults.length === 0) {
+      setError("Local replay produced no forensic assessment.");
+      return;
+    }
+    const run: RunRecord = {
+      id: imported.trace.run_id,
+      agent_name: imported.trace.agent_name,
+      user_goal: imported.trace.user_goal,
+      source_format: imported.format,
+      step_count: imported.trace.steps.length,
+      risk_score: result.riskScore,
+      created_at: imported.trace.started_at,
+    };
+    const localSteps: StepRecord[] = imported.trace.steps.map((step) => {
+      const judged = result.stepResults.find((item) => item.idx === step.idx);
+      return {
+        id: `${run.id}-${step.idx}`,
+        run_id: run.id,
+        idx: step.idx,
+        ts: step.ts,
+        type: step.type,
+        tool: step.tool ?? null,
+        args: step.args ?? null,
+        content: step.content ?? null,
+        actor: step.actor ?? null,
+        severity: judged?.severity ?? null,
+        fired_rules: judged?.firedRules ?? null,
+        batch_id: null,
+      };
+    });
+    const localIncidents: IncidentRecord[] = result.incidents.map((incident, index) => ({
+      id: `${run.id}-inc-${index}`,
+      run_id: run.id,
+      start_idx: incident.startIdx,
+      end_idx: incident.endIdx,
+      severity: incident.severity,
+      label: incident.label,
+      report: null,
+    }));
+    setError(null);
+    setRuns([run]);
+    setSelectedRun(run);
+    setSteps(localSteps);
+    setBatches([]);
+    setIncidents(localIncidents);
+    setStepAnswers(new Map(sample.replayAnswers));
+    setIncidentCounts(new Map([[run.id, localIncidents.length]]));
+    setScanCosts(new Map([[run.id, 0]]));
+    setReport(null);
+    setSelectedStep(null);
+    setReplayBanner("Local replay. Hosted Supabase, Jev, and LLM calls stay held.");
+  };
+
   const handleLoadSample = async (sampleId: string) => {
     const sample = getSampleTrace(sampleId);
     if (!sample) return;
+    if (!supabaseConfigured) {
+      openLocalSample(sample, policy);
+      return;
+    }
     setLoading(true);
     setError(null);
     setReplayBanner(null);
@@ -222,6 +287,33 @@ export default function App() {
     if (!selectedRun || stepAnswers.size === 0) return;
     const stepIndices = steps.map((s) => s.idx);
     const result = assess(stepAnswers, stepIndices, policy);
+    if (!supabaseConfigured) {
+      setSteps((current) => current.map((step) => {
+        const judged = result.stepResults.find((item) => item.idx === step.idx);
+        return judged
+          ? { ...step, severity: judged.severity, fired_rules: judged.firedRules }
+          : step;
+      }));
+      setIncidents(result.incidents.map((incident, index) => ({
+        id: `${selectedRun.id}-inc-${index}`,
+        run_id: selectedRun.id,
+        start_idx: incident.startIdx,
+        end_idx: incident.endIdx,
+        severity: incident.severity,
+        label: incident.label,
+        report: null,
+      })));
+      setSelectedRun({ ...selectedRun, risk_score: result.riskScore });
+      setRuns((current) => current.map((run) => (
+        run.id === selectedRun.id ? { ...run, risk_score: result.riskScore } : run
+      )));
+      setIncidentCounts((current) => {
+        const next = new Map(current);
+        next.set(selectedRun.id, result.incidents.length);
+        return next;
+      });
+      return;
+    }
     await saveAssessment(selectedRun.id, result);
     await loadRunDetails(selectedRun);
     await loadRuns();
