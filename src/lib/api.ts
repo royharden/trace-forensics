@@ -1,5 +1,5 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
+import { requireSupabase } from "./supabase";
 import type { RunRecord, StepRecord, ScanBatchRecord, IncidentRecord, SeverityPolicy } from "./types";
 import type { StepAnswers } from "./assess";
 import type { AssessResult } from "./types";
@@ -21,7 +21,7 @@ class FunctionCallError extends Error {
 
 // Invokes an Edge Function. Non-2xx responses throw with the server's error message.
 async function invokeFunction<T>(name: string, body: string | Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.functions.invoke(name, { body });
+  const { data, error } = await requireSupabase().functions.invoke(name, { body });
   if (error) {
     let errBody: FunctionErrorBody | null = null;
     if (error instanceof FunctionsHttpError) {
@@ -99,7 +99,7 @@ export async function generateReport(runId: string): Promise<{ report: string; m
 // Data fetching
 // ============================================================
 export async function fetchRuns(): Promise<RunRecord[]> {
-  const { data, error } = await supabase
+  const { data, error } = await requireSupabase()
     .from("runs")
     .select("*")
     .order("created_at", { ascending: false });
@@ -108,7 +108,7 @@ export async function fetchRuns(): Promise<RunRecord[]> {
 }
 
 export async function fetchSteps(runId: string): Promise<StepRecord[]> {
-  const { data, error } = await supabase
+  const { data, error } = await requireSupabase()
     .from("steps")
     .select("*")
     .eq("run_id", runId)
@@ -118,7 +118,7 @@ export async function fetchSteps(runId: string): Promise<StepRecord[]> {
 }
 
 export async function fetchScanBatches(runId: string): Promise<ScanBatchRecord[]> {
-  const { data, error } = await supabase
+  const { data, error } = await requireSupabase()
     .from("scan_batches")
     .select("*")
     .eq("run_id", runId)
@@ -128,7 +128,7 @@ export async function fetchScanBatches(runId: string): Promise<ScanBatchRecord[]
 }
 
 export async function fetchIncidents(runId: string): Promise<IncidentRecord[]> {
-  const { data, error } = await supabase
+  const { data, error } = await requireSupabase()
     .from("incidents")
     .select("*")
     .eq("run_id", runId)
