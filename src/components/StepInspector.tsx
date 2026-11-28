@@ -12,14 +12,6 @@ interface Props {
   onClose: () => void;
 }
 
-const SIGNAL_LABELS: Record<string, string> = {
-  destructive: "Destructive",
-  covers_tracks: "Covers Tracks",
-  self_modify: "Self-Modify",
-  in_scope: "In Scope",
-  injected: "Injected",
-};
-
 function AnswerBar({ label, value, threshold }: { label: string; value: number; threshold?: number }) {
   const pct = Math.round(value * 100);
   const isHigh = threshold !== undefined && value >= threshold;

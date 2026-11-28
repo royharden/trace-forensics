@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { IncidentRecord } from "@/lib/types";
 import { SeverityBadge } from "./SeverityBadge";
-import { FileText, Copy, Loader2, AlertTriangle } from "lucide-react";
+import { FileText, Copy, Loader2 } from "lucide-react";
 
 interface Props {
   incidents: IncidentRecord[];

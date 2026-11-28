@@ -4,7 +4,7 @@ import { SeverityBadge } from "./SeverityBadge";
 import { DiffView } from "./DiffView";
 import {
   Brain, Wrench, FileOutput, MessageSquare, ChevronDown, ChevronRight,
-  Search, Filter, AlertTriangle,
+  Filter, AlertTriangle,
 } from "lucide-react";
 
 interface Props {
