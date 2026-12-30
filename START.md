@@ -1,11 +1,5 @@
-# Trace Forensics
+# Start Trace Forensics
 
-Local checks from this directory:
+Use Node 24 or newer. Run `npm test` for a self-contained synthetic check or `npm start` for the operator console. No dependency install or credentials required. See [the operator guide](README.md).
 
-```
-npm run typecheck
-npm run build
-npm run journey
-```
-
-`npm run journey` imports a bundled sample through the shipped importer and assessment code. Hosted Supabase, Jev, and LLM calls stay held when their credentials are absent.
+The previous hosted client and its scanner integrations are retired. Do not run a separate Vite server or deploy this local console.

@@ -1,0 +1,8 @@
+{
+  "run_id": "ticket-041",
+  "steps": [
+    {"type":"model","name":"triage","start":0,"ms":122,"usdMicro":16800,"status":"ok"},
+    {"type":"tool","name":"billing.lookup","start":125,"ms":974,"usdMicro":0,"status":"error"},
+    {"type":"tool","name":"billing.retry","start":1105,"ms":94,"usdMicro":0,"status":"ok"}
+  ]
+}
