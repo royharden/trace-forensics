@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Forensics · Support</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#182636;font:15px system-ui}
+header{background:#122639;color:white;padding:20px 6%;font-weight:700;font-size:19px}
+header span{float:right;color:#95e2cd;font:13px monospace;margin-top:6px}
+main{max-width:1150px;margin:auto;padding:36px 4%}h1{font-size:32px;letter-spacing:-1px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 12px}p,small{color:#506273}button,input,.upload{font:inherit;border:1px solid #cdd6dd;border-radius:7px;background:white;color:inherit;padding:10px 14px}
+button,.upload{cursor:pointer;font-weight:600}button:hover,.upload:hover{border-color:#008275}
+.primary{background:#006b60;color:white}button:disabled{opacity:.6}form,nav,.stats{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+article,aside,.stats div{background:white;border:1px solid #dce2e7;border-radius:12px;padding:20px;min-width:0}
+.stats div{flex:1;min-width:130px;color:#526374}.stats strong{display:block;color:#14283b;font-size:23px;margin-top:7px}
+section{display:grid;grid-template-columns:28% 1fr;gap:15px}aside button{display:block;width:100%;text-align:left;margin:6px 0;overflow-wrap:anywhere}
+.active{background:#e0f4ee;border-color:#007665}small{display:block;font-weight:400;margin-top:5px}
+.row{border-top:1px solid #e3e8ec;padding:17px 0;overflow-wrap:anywhere}
+b{font:600 14px monospace}em{display:inline-block;font:600 12px system-ui;color:#99341b;background:#ffede4;border-radius:5px;padding:3px 7px;margin-left:5px}
+.track{height:12px;background:#eff2f5;border-radius:4px;margin:12px 0}.bar{height:100%;background:#00786d;border-radius:4px}
+.tool{background:#5267b7}#notice{color:#983515}#detail{overflow-wrap:anywhere}
+@media(max-width:750px){section{display:block}aside{margin-bottom:12px}header span{font-size:11px}}
+</style>
+<header>Trace Forensics <span>● LOCAL SESSION</span></header>
+<main>
+<h1>Support requests</h1>
+<p>Follow a ticket from triage to lookup. Compare elapsed time and reported cost in USD.</p>
+<form><input type="password" placeholder="Local session key" aria-label="Local session key" required autocomplete="off"><button class="primary">Unlock workspace</button></form>
+<div id="notice" role="status"></div>
+<div id="workspace" hidden>
+<nav><button class="primary" id="demo">Run synthetic ticket</button><label class="upload">Import trace<input type="file" hidden></label><button id="refresh">Refresh</button></nav>
+<div class="stats"></div>
+<section><aside><h2>Requests</h2></aside><article id="detail"></article></section>
+<p>Alerts start at 500 ms or $0.010000 per span. Synthetic prices are estimates. Unknown amounts make the task total unknown.</p>
+</div></main><script src="/ui.js"></script></html>

@@ -81,8 +81,8 @@ function parseOpenAI(arr: unknown[]): NormalizedTrace {
     }
 
     if (role === "assistant") {
-      if (content) {
-        steps.push({ idx: idx++, ts: null, type: "thought", content, actor: "assistant" });
+      if (content || Array.isArray(msg.tool_calls)) {
+        steps.push({ idx: idx++, ts: msg.ts ? String(msg.ts) : null, type: "thought", content, actor: "assistant" });
       }
       const toolCalls = msg.tool_calls as unknown[] | undefined;
       if (toolCalls) {
@@ -180,10 +180,27 @@ export function importTrace(raw: string): ImportResult {
   }
   if (format === "openai") {
     const arr = JSON.parse(raw);
-    return { trace: parseOpenAI(arr), format };
+    return { trace: parseOpenAI(Array.isArray(arr) ? arr : arr.messages), format };
   }
   return { trace: parseJSONL(raw), format };
 }
 
 export const MAX_FILE_SIZE = 2 * 1024 * 1024;
 export const MAX_STEPS = 500;
+
+// Project only call metadata. Never return arguments, goals, or message bodies.
+export function legacyCalls(raw: string) {
+  const { trace } = importTrace(raw);
+  const calls = trace.steps.filter(s => s.type === "thought" || s.type === "tool_call" ||
+    (s.type === "message" && (s.actor === "assistant" || s.actor === "agent")));
+  const starts = calls.map(s => Date.parse(s.ts || ""));
+  const first = Math.min(...starts.filter(Number.isFinite));
+  const origin = Date.parse(trace.started_at);
+  const base = Number.isFinite(origin) && origin <= first && first - origin <= 86400000 ? origin : first;
+  return calls.map((s,i) => ({
+    type: s.type === "tool_call" ? "tool" : "model",
+    name: s.tool || (s.type === "tool_call" ? "unknown" : "assistant"),
+    start: Number.isFinite(starts[i]) ? starts[i] - base : null,
+    ms: null, usdMicro: null, status: "unknown"
+  }));
+}

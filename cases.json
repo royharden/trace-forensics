@@ -1,0 +1,10 @@
+[
+ ["normal",80,120,2000,0,false,[]],
+ ["slow",100,950,2300,0,false,["lookup"]],
+ ["price",100,160,14000,0,false,["triage"]],
+ ["both",180,900,12000,0,true,["triage","lookup"]],
+ ["edge",499,500,9999,0,false,["lookup"]],
+ ["failed",75,80,1000,0,true,[]],
+ ["missing",90,130,null,0,false,[]],
+ ["equal",120,100,10000,0,false,["triage"]]
+]
